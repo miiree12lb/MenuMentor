@@ -135,14 +135,13 @@ class Menu_Diario {
 			return -1;
 
 		try {
-			String query = "INSERT INTO MenusDiarios (idAlmuerzo, idCena) VALUES ('" + idAlmuerzo + "','" + idCena
-					+ "')";
-			Statement st = conn.createStatement();
-			st.executeUpdate(query);
+			String query = "INSERT INTO MenusDiarios (idAlmuerzo, idCena) VALUES (?,?)";
+			PreparedStatement st = Consulta.preparar(conn, query, idAlmuerzo, idCena);
+			st.executeUpdate();
 
 			query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = (SELECT MAX(idMenuDiario) FROM MenusDiarios)";
-			st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			st = Consulta.preparar(conn, query);
+			ResultSet rs = st.executeQuery();
 
 			while (rs.next()) {
 				id = rs.getInt("idMenuDiario");
@@ -162,9 +161,9 @@ class Menu_Diario {
 		Comida oAlmuerzo = new Comida(conn);
 		Comida oCena = new Comida(conn);
 		try {
-			String query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = '" + id + "'";
-			Statement st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			String query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = ?";
+			PreparedStatement st = Consulta.preparar(conn, query, id);
+			ResultSet rs = st.executeQuery();
 
 			int cont = 0;
 			while (rs.next()) {
@@ -194,9 +193,9 @@ class Menu_Diario {
 		almuerzo.BDEliminar();
 		cena.BDEliminar();
 		try {
-			String query = "DELETE FROM MenusDiarios WHERE idMenuDiario = '" + id + "'";
-			Statement st = conn.createStatement();
-			st.executeUpdate(query);
+			String query = "DELETE FROM MenusDiarios WHERE idMenuDiario = ?";
+			PreparedStatement st = Consulta.preparar(conn, query, id);
+			st.executeUpdate();
 		} catch (SQLException ex) {
 			ex.printStackTrace();
 			System.out.println(ex);

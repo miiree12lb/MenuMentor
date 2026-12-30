@@ -138,10 +138,9 @@ class Plato {
 
 		String initDate = dateFormat.format(initialDate);
 		try {
-			String query = "SELECT fecha FROM PlatosFecha WHERE PlatosFecha.idPlato = '" + id
-					+ "' AND PlatosFecha.fecha > '" + initDate + "' ORDER BY fecha ASC";
-			Statement st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			String query = "SELECT fecha FROM PlatosFecha WHERE PlatosFecha.idPlato = ? AND PlatosFecha.fecha > ? ORDER BY fecha ASC";
+			PreparedStatement st = Consulta.preparar(conn, query, id, initDate);
+			ResultSet rs = st.executeQuery();
 
 			while (rs.next()) {
 				Date lastDate = new SimpleDateFormat("yyyy/MM/dd").parse(rs.getString("fecha"));
@@ -167,11 +166,9 @@ class Plato {
 		String sEndDate = dateFormat.format(endDate);
 
 		try {
-			String query = "SELECT fecha FROM PlatosFecha WHERE PlatosFecha.idPlato = '" + id
-					+ "' AND PlatosFecha.fecha > '" + initDate + "' AND PlatosFecha.fecha < '" + sEndDate
-					+ "' ORDER BY fecha ASC";
-			Statement st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			String query = "SELECT fecha FROM PlatosFecha WHERE PlatosFecha.idPlato = ? AND PlatosFecha.fecha > ? AND PlatosFecha.fecha < ? ORDER BY fecha ASC";
+			PreparedStatement st = Consulta.preparar(conn, query, id, initDate, sEndDate);
+			ResultSet rs = st.executeQuery();
 
 			while (rs.next()) {
 				Date lastDate = new SimpleDateFormat("yyyy/MM/dd").parse(rs.getString("fecha"));
@@ -278,10 +275,9 @@ class Plato {
 		String sDateNueva = dateFormat.format(fechaNueva);
 
 		try {
-			String query = "UPDATE PlatosFecha SET fecha = '" + sDateNueva + "' WHERE idPlato = '" + id
-					+ "' AND fecha = '" + sDateAnterior + "'";
-			Statement st = conn.createStatement();
-			st.executeUpdate(query);
+			String query = "UPDATE PlatosFecha SET fecha = ? WHERE idPlato = ? AND fecha = ?";
+			PreparedStatement st = Consulta.preparar(conn, query, sDateNueva, id, sDateAnterior);
+			st.executeUpdate();
 		} catch (SQLException ex) {
 			ex.printStackTrace();
 			System.out.println(ex);
@@ -313,12 +309,12 @@ class Plato {
 	// habilitado o 1 si se produce un error con la base de datos
 	public int BDGuardar() {
 		try {
-			Statement st;
+			PreparedStatement st;
 			String query;
 
-			query = "SELECT * FROM Platos WHERE Platos.nombre = '" + nombre.toLowerCase() + "'";
-			st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			query = "SELECT * FROM Platos WHERE Platos.nombre = ?";
+			st = Consulta.preparar(conn, query, nombre.toLowerCase());
+			ResultSet rs = st.executeQuery();
 
 			int iAlmuerzo, iCena, iPrimero, iSegundo, iHabilitado;
 
@@ -348,15 +344,13 @@ class Plato {
 				iHabilitado = 0;
 
 			if (!rs.next()) {
-				query = "INSERT INTO Platos(nombre, link, almuerzo, cena, primero, segundo, frecuencia, diasEspera, habilitado) VALUES ('"
-						+ nombre.toLowerCase() + "', '" + link + "', '" + iAlmuerzo + "','" + iCena + "', '" + iPrimero
-						+ "','" + iSegundo + "', '" + frecuencia + "','" + diasEspera + "', '" + iHabilitado + "')";
-				st = conn.createStatement();
-				st.executeUpdate(query);
+				query = "INSERT INTO Platos(nombre, link, almuerzo, cena, primero, segundo, frecuencia, diasEspera, habilitado) VALUES (?, ?, ?,?, ?,?, ?,?, ?)";
+				st = Consulta.preparar(conn, query, nombre.toLowerCase(), link, iAlmuerzo, iCena, iPrimero, iSegundo, frecuencia, diasEspera, iHabilitado);
+				st.executeUpdate();
 
-				query = "SELECT * FROM Platos WHERE nombre = '" + nombre.toLowerCase() + "'";
-				st = conn.createStatement();
-				rs = st.executeQuery(query);
+				query = "SELECT * FROM Platos WHERE nombre = ?";
+				st = Consulta.preparar(conn, query, nombre.toLowerCase());
+				rs = st.executeQuery();
 
 				for (int i = 0; i < ingredientes.size(); i++) {
 					ingredientes.get(i).BDGuardar(rs.getInt("idPlato"), ingredientes.get(i).getIngrediente().getId());
@@ -378,13 +372,13 @@ class Plato {
 	// BBDD y 0 si se puede leer
 	public int BDLeer() {
 		try {
-			Statement st;
+			PreparedStatement st;
 			String query;
 			ResultSet rs;
 
-			query = "SELECT * FROM Platos WHERE Platos.nombre = '" + nombre.toLowerCase() + "'";
-			st = conn.createStatement();
-			rs = st.executeQuery(query);
+			query = "SELECT * FROM Platos WHERE Platos.nombre = ?";
+			st = Consulta.preparar(conn, query, nombre.toLowerCase());
+			rs = st.executeQuery();
 
 			if (rs.next()) {
 				this.id = rs.getInt("idPlato");
@@ -414,10 +408,9 @@ class Plato {
 
 				this.diasEspera = rs.getInt("diasEspera");
 			}
-			query = "SELECT Ingredientes.idIngrediente, gramos FROM IngredientesPlato, Ingredientes WHERE IngredientesPlato.idPlato = '"
-					+ this.id + "' AND IngredientesPlato.idIngrediente = Ingredientes.idIngrediente";
-			st = conn.createStatement();
-			rs = st.executeQuery(query);
+			query = "SELECT Ingredientes.idIngrediente, gramos FROM IngredientesPlato, Ingredientes WHERE IngredientesPlato.idPlato = ? AND IngredientesPlato.idIngrediente = Ingredientes.idIngrediente";
+			st = Consulta.preparar(conn, query, this.id);
+			rs = st.executeQuery();
 
 			while (rs.next()) {
 				addIngrediente(rs.getInt("idIngrediente"), rs.getInt("gramos"));
@@ -437,15 +430,14 @@ class Plato {
 	// de datos y 2 si ya existe otro plato con el mismo nombre
 	public int BDActualizar(boolean ingredienteModificado) {
 		try {
-			Statement st;
+			PreparedStatement st;
 			String query;
 			ResultSet rs;
 
 			// Comporbar que no hay otro plato en la base de datos con el mismo nombre
-			query = "SELECT * FROM Platos WHERE Platos.nombre = '" + nombre.toLowerCase() + "' AND Platos.idPlato != '"
-					+ id + "'";
-			st = conn.createStatement();
-			rs = st.executeQuery(query);
+			query = "SELECT * FROM Platos WHERE Platos.nombre = ? AND Platos.idPlato != ?";
+			st = Consulta.preparar(conn, query, nombre.toLowerCase(), id);
+			rs = st.executeQuery();
 
 			if (!rs.next()) {
 				int iAlmuerzo, iCena, iPrimero, iSegundo;
@@ -471,18 +463,15 @@ class Plato {
 					iSegundo = 0;
 
 				// Actualizar los datos del plato excepto los ingredientes
-				query = "UPDATE Platos SET nombre = '" + nombre.toLowerCase() + "', link = '" + link + "', almuerzo = '"
-						+ iAlmuerzo + "', cena = '" + iCena + "', primero = '" + iPrimero + "', segundo = '" + iSegundo
-						+ "', frecuencia = '" + frecuencia + "', diasEspera = '" + diasEspera
-						+ "' WHERE Platos.idPlato = '" + id + "'";
-				st = conn.createStatement();
-				st.executeUpdate(query);
+				query = "UPDATE Platos SET nombre = ?, link = ?, almuerzo = ?, cena = ?, primero = ?, segundo = ?, frecuencia = ?, diasEspera = ? WHERE Platos.idPlato = ?";
+				st = Consulta.preparar(conn, query, nombre.toLowerCase(), link, iAlmuerzo, iCena, iPrimero, iSegundo, frecuencia, diasEspera, id);
+				st.executeUpdate();
 
 				if (ingredienteModificado) {
 					// Borrar de la base de datos todod los ingredientes guardados para ese plato
-					query = "DELETE FROM IngredientesPlato WHERE IngredientesPlato.idPlato = '" + id + "'";
-					st = conn.createStatement();
-					st.executeUpdate(query);
+					query = "DELETE FROM IngredientesPlato WHERE IngredientesPlato.idPlato = ?";
+					st = Consulta.preparar(conn, query, id);
+					st.executeUpdate();
 
 					// Insertar en la base de datos todos los ingredientes de la lista ingredientes
 					for (int i = 0; i < ingredientes.size(); i++) {
@@ -504,12 +493,12 @@ class Plato {
 	// caso de que funcione correctamente
 	public int BDEliminar() {
 		try {
-			Statement st;
+			PreparedStatement st;
 			String query;
 
-			query = "SELECT idPlato FROM Platos WHERE Platos.nombre = '" + nombre.toLowerCase() + "'";
-			st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			query = "SELECT idPlato FROM Platos WHERE Platos.nombre = ?";
+			st = Consulta.preparar(conn, query, nombre.toLowerCase());
+			ResultSet rs = st.executeQuery();
 
 			if (rs.next()) {
 				id = rs.getInt("idPlato");
@@ -518,13 +507,13 @@ class Plato {
 
 			else
 				return 2;
-			query = "DELETE FROM IngredientesPlato WHERE IngredientesPlato.idPlato = '" + id + "'";
-			st = conn.createStatement();
-			st.executeUpdate(query);
+			query = "DELETE FROM IngredientesPlato WHERE IngredientesPlato.idPlato = ?";
+			st = Consulta.preparar(conn, query, id);
+			st.executeUpdate();
 
-			query = "DELETE FROM Platos WHERE Platos.idPlato = '" + id + "'";
-			st = conn.createStatement();
-			st.executeUpdate(query);
+			query = "DELETE FROM Platos WHERE Platos.idPlato = ?";
+			st = Consulta.preparar(conn, query, id);
+			st.executeUpdate();
 
 			return 0;
 		} catch (SQLException ex) {
@@ -540,9 +529,9 @@ class Plato {
 			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd");
 			String sDate = dateFormat.format(date);
 
-			String query = "INSERT INTO PlatosFecha (idPlato, fecha) VALUES ('" + id + "', '" + sDate + "')";
-			Statement st = conn.createStatement();
-			st.executeUpdate(query);
+			String query = "INSERT INTO PlatosFecha (idPlato, fecha) VALUES (?, ?)";
+			PreparedStatement st = Consulta.preparar(conn, query, id, sDate);
+			st.executeUpdate();
 
 			return 0;
 		} catch (SQLException ex) {

@@ -1165,14 +1165,14 @@ class MenuSemanal extends JFrame {
 				dispose();
 			} else if (e.getSource() == generarButton) {
 				try {
-					Statement st;
+					PreparedStatement st;
 					String query;
 
 					// Comprobar que la aplicacion tiene mas de 20 platos
 					int count = 0;
 					query = "SELECT COUNT(*) AS numTI FROM Platos WHERE habilitado = 1";
-					st = conn.createStatement();
-					ResultSet rs = st.executeQuery(query);
+					st = Consulta.preparar(conn, query);
+					ResultSet rs = st.executeQuery();
 					while (rs.next()) {
 						count = rs.getInt("numTI");
 					}
@@ -1185,8 +1185,8 @@ class MenuSemanal extends JFrame {
 					else {
 						// Comprobar que el usuario ha actualizado los requisitos de calorias diarias
 						query = "SELECT * FROM AppConfig";
-						st = conn.createStatement();
-						rs = st.executeQuery(query);
+						st = Consulta.preparar(conn, query);
+						rs = st.executeQuery();
 						boolean zero = false;
 						while (rs.next()) {
 							if (rs.getInt("valor") == 0) {

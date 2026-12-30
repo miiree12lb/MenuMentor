@@ -165,15 +165,14 @@ class EditarCalorias extends JDialog {
 								1);
 					} else {
 						try {
-							Statement st;
-							String query = "UPDATE AppConfig SET valor = '" + caloriasMin
-									+ "' WHERE idConfiguracion = 1";
-							st = conn.createStatement();
-							st.executeUpdate(query);
+							PreparedStatement st;
+							String query = "UPDATE AppConfig SET valor = ? WHERE idConfiguracion = 1";
+							st = Consulta.preparar(conn, query, caloriasMin);
+							st.executeUpdate();
 
-							query = "UPDATE AppConfig SET valor = '" + caloriasMax + "' WHERE idConfiguracion = 2";
-							st = conn.createStatement();
-							st.executeUpdate(query);
+							query = "UPDATE AppConfig SET valor = ? WHERE idConfiguracion = 2";
+							st = Consulta.preparar(conn, query, caloriasMax);
+							st.executeUpdate();
 
 							JOptionPane.showMessageDialog(null,
 									"Data has been saved successfully and will be taken into account for the next menus.",

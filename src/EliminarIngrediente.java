@@ -200,11 +200,10 @@ class EliminarIngrediente extends JDialog {
 		ResultSet rs;
 		model.clear();
 		try {
-			Statement st;
-			String query = "SELECT nombre FROM Ingredientes WHERE nombre LIKE '%"
-					+ ingredienteTextField.getText().toLowerCase() + "%' ORDER BY nombre ASC";
-			st = conn.createStatement();
-			rs = st.executeQuery(query);
+			PreparedStatement st;
+			String query = "SELECT nombre FROM Ingredientes WHERE nombre LIKE ? ORDER BY nombre ASC";
+			st = Consulta.preparar(conn, query, "%" + ingredienteTextField.getText().toLowerCase() + "%");
+			rs = st.executeQuery();
 
 			while (rs.next()) {
 				String rs_nombre = rs.getString("nombre");

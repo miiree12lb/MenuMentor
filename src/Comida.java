@@ -284,14 +284,13 @@ class Comida {
 	// no se produzca un error devuelve el id de la comida si no devuelve -1.
 	public int BDGuardar() {
 		try {
-			String query = "INSERT INTO Comidas (idPrimero, idSegundo) VALUES ('" + primero.getId() + "','"
-					+ segundo.getId() + "')";
-			Statement st = conn.createStatement();
-			st.executeUpdate(query);
+			String query = "INSERT INTO Comidas (idPrimero, idSegundo) VALUES (?,?)";
+			PreparedStatement st = Consulta.preparar(conn, query, primero.getId(), segundo.getId());
+			st.executeUpdate();
 
 			query = "SELECT * FROM Comidas WHERE idComida = (SELECT MAX(idComida) FROM Comidas)";
-			st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			st = Consulta.preparar(conn, query);
+			ResultSet rs = st.executeQuery();
 
 			while (rs.next()) {
 				id = rs.getInt("idComida");
@@ -313,17 +312,17 @@ class Comida {
 		Plato oSegundo = new Plato(conn);
 
 		try {
-			String query = "SELECT * FROM Comidas WHERE idComida = '" + id + "'";
-			Statement st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			String query = "SELECT * FROM Comidas WHERE idComida = ?";
+			PreparedStatement st = Consulta.preparar(conn, query, id);
+			ResultSet rs = st.executeQuery();
 
 			while (rs.next()) {
 				oPrimero.setId(rs.getInt("idPrimero"));
 				oSegundo.setId(rs.getInt("idSegundo"));
 
-				query = "SELECT nombre FROM Platos WHERE idPlato = '" + oPrimero.getId() + "'";
-				st = conn.createStatement();
-				ResultSet rs1 = st.executeQuery(query);
+				query = "SELECT nombre FROM Platos WHERE idPlato = ?";
+				st = Consulta.preparar(conn, query, oPrimero.getId());
+				ResultSet rs1 = st.executeQuery();
 
 				int primero_leer = -1;
 				while (rs1.next()) {
@@ -331,9 +330,9 @@ class Comida {
 					primero_leer = oPrimero.BDLeer();
 				}
 
-				query = "SELECT nombre FROM Platos WHERE idPlato = '" + oSegundo.getId() + "'";
-				st = conn.createStatement();
-				rs1 = st.executeQuery(query);
+				query = "SELECT nombre FROM Platos WHERE idPlato = ?";
+				st = Consulta.preparar(conn, query, oSegundo.getId());
+				rs1 = st.executeQuery();
 
 				int segundo_leer = -1;
 				while (rs1.next()) {
@@ -360,9 +359,9 @@ class Comida {
 	// tener un id asignado
 	public void BDEliminar() {
 		try {
-			String query = "DELETE FROM Comidas WHERE idComida = '" + id + "'";
-			Statement st = conn.createStatement();
-			st.executeUpdate(query);
+			String query = "DELETE FROM Comidas WHERE idComida = ?";
+			PreparedStatement st = Consulta.preparar(conn, query, id);
+			st.executeUpdate();
 		} catch (SQLException ex) {
 			ex.printStackTrace();
 			System.out.println(ex);

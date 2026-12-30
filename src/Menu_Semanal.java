@@ -94,18 +94,17 @@ class Menu_Semanal {
 		try {
 			int newIdDia1 = 0, newIdDia2 = 0;
 
-			String query = "SELECT * FROM MenusSemanales WHERE lunes = '" + sLunes + "'";
-			Statement st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			String query = "SELECT * FROM MenusSemanales WHERE lunes = ?";
+			PreparedStatement st = Consulta.preparar(conn, query, sLunes);
+			ResultSet rs = st.executeQuery();
 
 			while (rs.next()) {
 				newIdDia1 = rs.getInt(sDia2);
 				newIdDia2 = rs.getInt(sDia1);
 
-				query = "UPDATE MenusSemanales SET " + sDia1 + " = '" + newIdDia1 + "', " + sDia2 + " = '" + newIdDia2
-						+ "' WHERE lunes = '" + sLunes + "'";
-				st = conn.createStatement();
-				st.executeUpdate(query);
+				query = "UPDATE MenusSemanales SET " + sDia1 + " = ?, " + sDia2 + " = ? WHERE lunes = ?";
+				st = Consulta.preparar(conn, query, newIdDia1, newIdDia2, sLunes);
+				st.executeUpdate();
 			}
 		} catch (SQLException ex) {
 			ex.printStackTrace();
@@ -171,64 +170,60 @@ class Menu_Semanal {
 
 		try {
 			int idMenuDiario1, idMenuDiario2, newIdComida1 = 0, newIdComida2 = 0;
-			String query = "SELECT * FROM MenusSemanales WHERE lunes = '" + sLunes + "'";
-			Statement st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			String query = "SELECT * FROM MenusSemanales WHERE lunes = ?";
+			PreparedStatement st = Consulta.preparar(conn, query, sLunes);
+			ResultSet rs = st.executeQuery();
 
 			while (rs.next()) {
 				idMenuDiario1 = rs.getInt(sDia1);
 				idMenuDiario2 = rs.getInt(sDia2);
 
 				if (almuerzo) {
-					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = '" + idMenuDiario1 + "'";
-					st = conn.createStatement();
-					ResultSet rs1 = st.executeQuery(query);
+					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = ?";
+					st = Consulta.preparar(conn, query, idMenuDiario1);
+					ResultSet rs1 = st.executeQuery();
 
 					while (rs1.next()) {
 						newIdComida2 = rs1.getInt("idAlmuerzo");
 					}
 
-					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = '" + idMenuDiario2 + "'";
-					st = conn.createStatement();
-					ResultSet rs2 = st.executeQuery(query);
+					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = ?";
+					st = Consulta.preparar(conn, query, idMenuDiario2);
+					ResultSet rs2 = st.executeQuery();
 
 					while (rs2.next()) {
 						newIdComida1 = rs2.getInt("idAlmuerzo");
 					}
-					query = "UPDATE MenusDiarios SET idAlmuerzo = '" + newIdComida1 + "' WHERE idMenuDiario = '"
-							+ idMenuDiario1 + "'";
-					st = conn.createStatement();
-					st.executeUpdate(query);
+					query = "UPDATE MenusDiarios SET idAlmuerzo = ? WHERE idMenuDiario = ?";
+					st = Consulta.preparar(conn, query, newIdComida1, idMenuDiario1);
+					st.executeUpdate();
 
-					query = "UPDATE MenusDiarios SET idAlmuerzo = '" + newIdComida2 + "' WHERE idMenuDiario = '"
-							+ idMenuDiario2 + "'";
-					st = conn.createStatement();
-					st.executeUpdate(query);
+					query = "UPDATE MenusDiarios SET idAlmuerzo = ? WHERE idMenuDiario = ?";
+					st = Consulta.preparar(conn, query, newIdComida2, idMenuDiario2);
+					st.executeUpdate();
 				} else {
-					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = '" + idMenuDiario1 + "'";
-					st = conn.createStatement();
-					ResultSet rs1 = st.executeQuery(query);
+					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = ?";
+					st = Consulta.preparar(conn, query, idMenuDiario1);
+					ResultSet rs1 = st.executeQuery();
 
 					while (rs1.next()) {
 						newIdComida2 = rs1.getInt("idCena");
 					}
 
-					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = '" + idMenuDiario2 + "'";
-					st = conn.createStatement();
-					ResultSet rs2 = st.executeQuery(query);
+					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = ?";
+					st = Consulta.preparar(conn, query, idMenuDiario2);
+					ResultSet rs2 = st.executeQuery();
 
 					while (rs2.next()) {
 						newIdComida1 = rs2.getInt("idCena");
 					}
-					query = "UPDATE MenusDiarios SET idCena = '" + newIdComida1 + "' WHERE idMenuDiario = '"
-							+ idMenuDiario1 + "'";
-					st = conn.createStatement();
-					st.executeUpdate(query);
+					query = "UPDATE MenusDiarios SET idCena = ? WHERE idMenuDiario = ?";
+					st = Consulta.preparar(conn, query, newIdComida1, idMenuDiario1);
+					st.executeUpdate();
 
-					query = "UPDATE MenusDiarios SET idCena = '" + newIdComida2 + "' WHERE idMenuDiario = '"
-							+ idMenuDiario2 + "'";
-					st = conn.createStatement();
-					st.executeUpdate(query);
+					query = "UPDATE MenusDiarios SET idCena = ? WHERE idMenuDiario = ?";
+					st = Consulta.preparar(conn, query, newIdComida2, idMenuDiario2);
+					st.executeUpdate();
 				}
 			}
 
@@ -306,152 +301,144 @@ class Menu_Semanal {
 
 		try {
 			int idMenuDiario1, idMenuDiario2, idComida1 = 0, idComida2 = 0, newIdPlato1 = 0, newIdPlato2 = 0;
-			String query = "SELECT * FROM MenusSemanales WHERE lunes = '" + sLunes + "'";
-			Statement st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			String query = "SELECT * FROM MenusSemanales WHERE lunes = ?";
+			PreparedStatement st = Consulta.preparar(conn, query, sLunes);
+			ResultSet rs = st.executeQuery();
 
 			while (rs.next()) {
 				idMenuDiario1 = rs.getInt(sDia1);
 				idMenuDiario2 = rs.getInt(sDia2);
 
 				if (almuerzo) {
-					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = '" + idMenuDiario1 + "'";
-					st = conn.createStatement();
-					ResultSet rs1 = st.executeQuery(query);
+					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = ?";
+					st = Consulta.preparar(conn, query, idMenuDiario1);
+					ResultSet rs1 = st.executeQuery();
 
 					while (rs1.next()) {
 						idComida1 = rs1.getInt("idAlmuerzo");
 					}
 
-					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = '" + idMenuDiario2 + "'";
-					st = conn.createStatement();
-					ResultSet rs2 = st.executeQuery(query);
+					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = ?";
+					st = Consulta.preparar(conn, query, idMenuDiario2);
+					ResultSet rs2 = st.executeQuery();
 
 					while (rs2.next()) {
 						idComida2 = rs2.getInt("idAlmuerzo");
 					}
 
 					if (primero) {
-						query = "SELECT * FROM Comidas WHERE idComida = '" + idComida1 + "'";
-						st = conn.createStatement();
-						ResultSet rs3 = st.executeQuery(query);
+						query = "SELECT * FROM Comidas WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, idComida1);
+						ResultSet rs3 = st.executeQuery();
 
 						while (rs3.next()) {
 							newIdPlato2 = rs3.getInt("idPrimero");
 						}
 
-						query = "SELECT * FROM Comidas WHERE idComida = '" + idComida2 + "'";
-						st = conn.createStatement();
-						ResultSet rs4 = st.executeQuery(query);
+						query = "SELECT * FROM Comidas WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, idComida2);
+						ResultSet rs4 = st.executeQuery();
 
 						while (rs4.next()) {
 							newIdPlato1 = rs4.getInt("idPrimero");
 						}
 
-						query = "UPDATE Comidas SET idPrimero = '" + newIdPlato1 + "' WHERE idComida = '" + idComida1
-								+ "'";
-						st = conn.createStatement();
-						st.executeUpdate(query);
+						query = "UPDATE Comidas SET idPrimero = ? WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, newIdPlato1, idComida1);
+						st.executeUpdate();
 
-						query = "UPDATE Comidas SET idPrimero = '" + newIdPlato2 + "' WHERE idComida = '" + idComida2
-								+ "'";
-						st = conn.createStatement();
-						st.executeUpdate(query);
+						query = "UPDATE Comidas SET idPrimero = ? WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, newIdPlato2, idComida2);
+						st.executeUpdate();
 					} else {
-						query = "SELECT * FROM Comidas WHERE idComida = '" + idComida1 + "'";
-						st = conn.createStatement();
-						ResultSet rs3 = st.executeQuery(query);
+						query = "SELECT * FROM Comidas WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, idComida1);
+						ResultSet rs3 = st.executeQuery();
 
 						while (rs3.next()) {
 							newIdPlato2 = rs3.getInt("idSegundo");
 						}
 
-						query = "SELECT * FROM Comidas WHERE idComida = '" + idComida2 + "'";
-						st = conn.createStatement();
-						ResultSet rs4 = st.executeQuery(query);
+						query = "SELECT * FROM Comidas WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, idComida2);
+						ResultSet rs4 = st.executeQuery();
 
 						while (rs4.next()) {
 							newIdPlato1 = rs4.getInt("idSegundo");
 						}
 
-						query = "UPDATE Comidas SET idSegundo = '" + newIdPlato1 + "' WHERE idComida = '" + idComida1
-								+ "'";
-						st = conn.createStatement();
-						st.executeUpdate(query);
+						query = "UPDATE Comidas SET idSegundo = ? WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, newIdPlato1, idComida1);
+						st.executeUpdate();
 
-						query = "UPDATE Comidas SET idSegundo = '" + newIdPlato2 + "' WHERE idComida = '" + idComida2
-								+ "'";
-						st = conn.createStatement();
-						st.executeUpdate(query);
+						query = "UPDATE Comidas SET idSegundo = ? WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, newIdPlato2, idComida2);
+						st.executeUpdate();
 					}
 				} else {
-					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = '" + idMenuDiario1 + "'";
-					st = conn.createStatement();
-					ResultSet rs1 = st.executeQuery(query);
+					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = ?";
+					st = Consulta.preparar(conn, query, idMenuDiario1);
+					ResultSet rs1 = st.executeQuery();
 
 					while (rs1.next()) {
 						idComida1 = rs1.getInt("idCena");
 					}
 
-					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = '" + idMenuDiario2 + "'";
-					st = conn.createStatement();
-					ResultSet rs2 = st.executeQuery(query);
+					query = "SELECT * FROM MenusDiarios WHERE idMenuDiario = ?";
+					st = Consulta.preparar(conn, query, idMenuDiario2);
+					ResultSet rs2 = st.executeQuery();
 
 					while (rs2.next()) {
 						idComida2 = rs2.getInt("idCena");
 					}
 					if (primero) {
-						query = "SELECT * FROM Comidas WHERE idComida = '" + idComida1 + "'";
-						st = conn.createStatement();
-						ResultSet rs3 = st.executeQuery(query);
+						query = "SELECT * FROM Comidas WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, idComida1);
+						ResultSet rs3 = st.executeQuery();
 
 						while (rs3.next()) {
 							newIdPlato2 = rs3.getInt("idPrimero");
 						}
 
-						query = "SELECT * FROM Comidas WHERE idComida = '" + idComida2 + "'";
-						st = conn.createStatement();
-						ResultSet rs4 = st.executeQuery(query);
+						query = "SELECT * FROM Comidas WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, idComida2);
+						ResultSet rs4 = st.executeQuery();
 
 						while (rs4.next()) {
 							newIdPlato1 = rs4.getInt("idPrimero");
 						}
 
-						query = "UPDATE Comidas SET idPrimero = '" + newIdPlato1 + "' WHERE idComida = '" + idComida1
-								+ "'";
-						st = conn.createStatement();
-						st.executeUpdate(query);
+						query = "UPDATE Comidas SET idPrimero = ? WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, newIdPlato1, idComida1);
+						st.executeUpdate();
 
-						query = "UPDATE Comidas SET idPrimero = '" + newIdPlato2 + "' WHERE idComida = '" + idComida2
-								+ "'";
-						st = conn.createStatement();
-						st.executeUpdate(query);
+						query = "UPDATE Comidas SET idPrimero = ? WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, newIdPlato2, idComida2);
+						st.executeUpdate();
 					} else {
-						query = "SELECT * FROM Comidas WHERE idComida = '" + idComida1 + "'";
-						st = conn.createStatement();
-						ResultSet rs3 = st.executeQuery(query);
+						query = "SELECT * FROM Comidas WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, idComida1);
+						ResultSet rs3 = st.executeQuery();
 
 						while (rs3.next()) {
 							newIdPlato2 = rs3.getInt("idSegundo");
 						}
 
-						query = "SELECT * FROM Comidas WHERE idComida = '" + idComida2 + "'";
-						st = conn.createStatement();
-						ResultSet rs4 = st.executeQuery(query);
+						query = "SELECT * FROM Comidas WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, idComida2);
+						ResultSet rs4 = st.executeQuery();
 
 						while (rs4.next()) {
 							newIdPlato1 = rs4.getInt("idSegundo");
 						}
 
-						query = "UPDATE Comidas SET idSegundo = '" + newIdPlato1 + "' WHERE idComida = '" + idComida1
-								+ "'";
-						st = conn.createStatement();
-						st.executeUpdate(query);
+						query = "UPDATE Comidas SET idSegundo = ? WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, newIdPlato1, idComida1);
+						st.executeUpdate();
 
-						query = "UPDATE Comidas SET idSegundo = '" + newIdPlato2 + "' WHERE idComida = '" + idComida2
-								+ "'";
-						st = conn.createStatement();
-						st.executeUpdate(query);
+						query = "UPDATE Comidas SET idSegundo = ? WHERE idComida = ?";
+						st = Consulta.preparar(conn, query, newIdPlato2, idComida2);
+						st.executeUpdate();
 					}
 				}
 			}
@@ -506,8 +493,8 @@ class Menu_Semanal {
 		try {
 			// Crear lista de los platos disponibles para el primer plato del almuerzo
 			String query = "SELECT nombre FROM Platos WHERE Platos.primero = 1 AND Platos.almuerzo = 1 AND habilitado = 1";
-			Statement st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			PreparedStatement st = Consulta.preparar(conn, query);
+			ResultSet rs = st.executeQuery();
 
 			while (rs.next()) {
 				Plato plato = new Plato(conn);
@@ -527,8 +514,8 @@ class Menu_Semanal {
 		try {
 			// Crear lista de los platos disponibles para el segundo plato del almuerzo
 			String query = "SELECT nombre FROM Platos WHERE Platos.segundo = 1 AND Platos.almuerzo = 1 AND habilitado = 1";
-			Statement st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			PreparedStatement st = Consulta.preparar(conn, query);
+			ResultSet rs = st.executeQuery();
 
 			while (rs.next()) {
 				Plato plato = new Plato(conn);
@@ -549,8 +536,8 @@ class Menu_Semanal {
 		try {
 			// Crea la lista de platos disponibles para el primer de la cena
 			String query = "SELECT nombre FROM Platos WHERE Platos.primero = 1 AND Platos.cena = 1 AND habilitado = 1";
-			Statement st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			PreparedStatement st = Consulta.preparar(conn, query);
+			ResultSet rs = st.executeQuery();
 
 			while (rs.next()) {
 				Plato plato = new Plato(conn);
@@ -569,8 +556,8 @@ class Menu_Semanal {
 		try {
 			// Crea la lista de platos disponibles para el segundo plato de la cena
 			String query = "SELECT nombre FROM Platos WHERE Platos.segundo = 1 AND Platos.cena = 1 AND habilitado = 1";
-			Statement st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			PreparedStatement st = Consulta.preparar(conn, query);
+			ResultSet rs = st.executeQuery();
 
 			while (rs.next()) {
 				Plato plato = new Plato(conn);
@@ -645,8 +632,8 @@ class Menu_Semanal {
 	private void obtenerRequisitosCaloricos() {
 		try {
 			String query = "SELECT idConfiguracion, valor FROM AppConfig";
-			Statement st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			PreparedStatement st = Consulta.preparar(conn, query);
+			ResultSet rs = st.executeQuery();
 
 			while (rs.next()) {
 				if (rs.getInt("idConfiguracion") == 1)
@@ -915,12 +902,9 @@ class Menu_Semanal {
 		String sLunes = dateFormat.format(lunes);
 
 		try {
-			String query = "INSERT INTO MenusSemanales (idMenuLunes, idMenuMartes, idMenuMiercoles, idMenuJueves, idMenuViernes, idMenuSabado, idMenuDomingo, lunes, caloriasMinimas, caloriasMaximas) VALUES('"
-					+ idMenuLunes + "','" + idMenuMartes + "', '" + idMenuMiercoles + "', '" + idMenuJueves + "', '"
-					+ idMenuViernes + "', '" + idMenuSabado + "', '" + idMenuDomingo + "', '" + sLunes + "', '"
-					+ caloriasMin + "', '" + caloriasMax + "')";
-			Statement st = conn.createStatement();
-			st.executeUpdate(query);
+			String query = "INSERT INTO MenusSemanales (idMenuLunes, idMenuMartes, idMenuMiercoles, idMenuJueves, idMenuViernes, idMenuSabado, idMenuDomingo, lunes, caloriasMinimas, caloriasMaximas) VALUES(?,?, ?, ?, ?, ?, ?, ?, ?, ?)";
+			PreparedStatement st = Consulta.preparar(conn, query, idMenuLunes, idMenuMartes, idMenuMiercoles, idMenuJueves, idMenuViernes, idMenuSabado, idMenuDomingo, sLunes, caloriasMin, caloriasMax);
+			st.executeUpdate();
 			return true;
 		} catch (SQLException ex) {
 			ex.printStackTrace();
@@ -946,9 +930,9 @@ class Menu_Semanal {
 			SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd");
 			String sDate = dateFormat.format(date);
 
-			String query = "SELECT * FROM MenusSemanales WHERE lunes = '" + sDate + "'";
-			Statement st = conn.createStatement();
-			ResultSet rs = st.executeQuery(query);
+			String query = "SELECT * FROM MenusSemanales WHERE lunes = ?";
+			PreparedStatement st = Consulta.preparar(conn, query, sDate);
+			ResultSet rs = st.executeQuery();
 
 			int cont = 0;
 			while (rs.next()) {
@@ -1006,13 +990,13 @@ class Menu_Semanal {
 			String sLunes = dateFormat.format(lunes);
 			String sDomingo = dateFormat.format(domingo);
 
-			String query = "DELETE FROM MenusSemanales WHERE lunes = '" + sLunes + "'";
-			Statement st = conn.createStatement();
-			st.executeUpdate(query);
+			String query = "DELETE FROM MenusSemanales WHERE lunes = ?";
+			PreparedStatement st = Consulta.preparar(conn, query, sLunes);
+			st.executeUpdate();
 
-			query = "DELETE FROM PlatosFecha WHERE fecha >= '" + sLunes + "' AND fecha <= '" + sDomingo + "'";
-			st = conn.createStatement();
-			st.executeUpdate(query);
+			query = "DELETE FROM PlatosFecha WHERE fecha >= ? AND fecha <= ?";
+			st = Consulta.preparar(conn, query, sLunes, sDomingo);
+			st.executeUpdate();
 		} catch (SQLException ex) {
 			ex.printStackTrace();
 			System.out.println(ex);

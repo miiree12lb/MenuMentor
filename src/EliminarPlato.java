@@ -203,11 +203,10 @@ class EliminarPlato extends JDialog {
 		ResultSet rs;
 		model.clear();
 		try {
-			Statement st;
-			String query = "SELECT nombre FROM Platos WHERE nombre LIKE '%" + platoTextField.getText().toLowerCase()
-					+ "%' AND habilitado = 1 ORDER BY nombre ASC";
-			st = conn.createStatement();
-			rs = st.executeQuery(query);
+			PreparedStatement st;
+			String query = "SELECT nombre FROM Platos WHERE nombre LIKE ? AND habilitado = 1 ORDER BY nombre ASC";
+			st = Consulta.preparar(conn, query, "%" + platoTextField.getText().toLowerCase() + "%");
+			rs = st.executeQuery();
 
 			while (rs.next()) {
 				String rs_nombre = rs.getString("nombre");
@@ -258,10 +257,9 @@ class EliminarPlato extends JDialog {
 								if (listaPlatos.get(i).getElement1()) {
 									plato.setNombre(listaPlatos.get(i).getElement0());
 									plato.BDLeer();
-									String query = "SELECT * FROM Comidas WHERE idPrimero = '" + plato.getId()
-											+ "' OR idSegundo = '" + plato.getId() + "'";
-									Statement st = conn.createStatement();
-									ResultSet rs = st.executeQuery(query);
+									String query = "SELECT * FROM Comidas WHERE idPrimero = ? OR idSegundo = ?";
+									PreparedStatement st = Consulta.preparar(conn, query, plato.getId(), plato.getId());
+									ResultSet rs = st.executeQuery();
 
 									if (rs.next()) {
 										int result1 = JOptionPane.showConfirmDialog(null, "El plato "
@@ -269,10 +267,9 @@ class EliminarPlato extends JDialog {
 												+ " está en uso y no se puede eliminar.\nQuiere inhabilitarlo para los menús futuros?",
 												"SuppressWarnings", JOptionPane.OK_CANCEL_OPTION, 0);
 										if (result1 == JOptionPane.OK_OPTION) {
-											query = "UPDATE Platos SET habilitado = 0 WHERE Platos.idPlato = '"
-													+ plato.getId() + "'";
-											st = conn.createStatement();
-											st.executeUpdate(query);
+											query = "UPDATE Platos SET habilitado = 0 WHERE Platos.idPlato = ?";
+											st = Consulta.preparar(conn, query, plato.getId());
+											st.executeUpdate();
 										}
 									} else {
 										int eliminar = plato.BDEliminar();

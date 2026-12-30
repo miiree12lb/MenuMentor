@@ -535,11 +535,10 @@ class ModificarPlato extends JDialog {
       ResultSet rs;
       modeloPlatoBuscadoLista.clear();
       try {
-         Statement st;
-         String query = "SELECT nombre FROM Platos WHERE nombre LIKE '%" + platoTextField.getText().toLowerCase()
-               + "%' AND habilitado = 1 ORDER BY nombre ASC";
-         st = conn.createStatement();
-         rs = st.executeQuery(query);
+         PreparedStatement st;
+         String query = "SELECT nombre FROM Platos WHERE nombre LIKE ? AND habilitado = 1 ORDER BY nombre ASC";
+         st = Consulta.preparar(conn, query, "%" + platoTextField.getText().toLowerCase() + "%");
+         rs = st.executeQuery();
 
          while (rs.next()) {
             String nombre = rs.getString("nombre");
@@ -558,10 +557,10 @@ class ModificarPlato extends JDialog {
       modeloIngredienteBuscadoLista.clear();
       if (ingredienteTextField.hashCode() == 0) {
          try {
-            Statement st;
+            PreparedStatement st;
             String query = "SELECT nombre FROM Ingredientes ORDER BY nombre ASC";
-            st = conn.createStatement();
-            rs = st.executeQuery(query);
+            st = Consulta.preparar(conn, query);
+            rs = st.executeQuery();
 
             while (rs.next()) {
                String nombre = rs.getString("nombre");
@@ -575,11 +574,10 @@ class ModificarPlato extends JDialog {
          }
       } else {
          try {
-            Statement st;
-            String query = "SELECT nombre FROM Ingredientes WHERE nombre LIKE '%"
-                  + ingredienteTextField.getText().toLowerCase() + "%' ORDER BY nombre ASC";
-            st = conn.createStatement();
-            rs = st.executeQuery(query);
+            PreparedStatement st;
+            String query = "SELECT nombre FROM Ingredientes WHERE nombre LIKE ? ORDER BY nombre ASC";
+            st = Consulta.preparar(conn, query, "%" + ingredienteTextField.getText().toLowerCase() + "%");
+            rs = st.executeQuery();
 
             while (rs.next()) {
                String nombre = rs.getString("nombre");
@@ -684,13 +682,12 @@ class ModificarPlato extends JDialog {
 
                if (!found) {
                   try {
-                     Statement st;
+                     PreparedStatement st;
                      String query;
 
-                     query = "SELECT idIngrediente FROM Ingredientes WHERE LOWER(Ingredientes.nombre) = '"
-                           + ingredienteBuscadoLista.getSelectedValue().toString().toLowerCase() + "'";
-                     st = conn.createStatement();
-                     ResultSet rs = st.executeQuery(query);
+                     query = "SELECT idIngrediente FROM Ingredientes WHERE LOWER(Ingredientes.nombre) = ?";
+                     st = Consulta.preparar(conn, query, ingredienteBuscadoLista.getSelectedValue().toString().toLowerCase());
+                     ResultSet rs = st.executeQuery();
 
                      if (plato.addIngrediente(rs.getInt("idIngrediente"),
                            Integer.parseInt(cantidadTextField.getText()))) {

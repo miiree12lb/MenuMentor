@@ -13,12 +13,12 @@ class Ingrediente_Plato{
 	public Ingrediente_Plato (Connection conn, int idIngrediente, int gramos){
 		this.conn = conn;
 		try{
-			Statement st;
+			PreparedStatement st;
 			String query;
 
-			query = "SELECT * FROM Ingredientes WHERE idIngrediente = '" + idIngrediente + "'";
-			st = conn.createStatement();
-		    ResultSet rs = st.executeQuery(query);
+			query = "SELECT * FROM Ingredientes WHERE idIngrediente = ?";
+			st = Consulta.preparar(conn, query, idIngrediente);
+		    ResultSet rs = st.executeQuery();
 
 		    if(rs.next()){
 				ingrediente = new Ingrediente(conn, rs.getString("nombre"), rs.getInt("calorias"));
@@ -76,17 +76,17 @@ class Ingrediente_Plato{
 	//este método guarda información en la base de datos
 	public void BDGuardar(int idPlato, int idIngrediente){ 
 		try{
-			Statement st;
+			PreparedStatement st;
 			String query;
 
-			query = "SELECT * FROM IngredientesPlato WHERE IngredientesPlato.idPlato = '" + idPlato + "' AND IngredientesPlato.idIngrediente = '" + idIngrediente + "'";
-			st = conn.createStatement();
-		    ResultSet rs = st.executeQuery(query);
+			query = "SELECT * FROM IngredientesPlato WHERE IngredientesPlato.idPlato = ? AND IngredientesPlato.idIngrediente = ?";
+			st = Consulta.preparar(conn, query, idPlato, idIngrediente);
+		    ResultSet rs = st.executeQuery();
 
 			if (!rs.next()){
-				query = "INSERT INTO IngredientesPlato(idPlato, idIngrediente, gramos) VALUES ('" + idPlato + "', '" + idIngrediente + "', '" + getGramos() +"')";
-				st = conn.createStatement();
-			    st.executeUpdate(query);
+				query = "INSERT INTO IngredientesPlato(idPlato, idIngrediente, gramos) VALUES (?, ?, ?)";
+				st = Consulta.preparar(conn, query, idPlato, idIngrediente, getGramos());
+			    st.executeUpdate();
 			}
 		}
 		catch (SQLException ex) {

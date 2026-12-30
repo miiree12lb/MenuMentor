@@ -203,11 +203,10 @@ class HabilitarPlatos extends JDialog {
 		ResultSet rs;
 		model.clear();
 		try {
-			Statement st;
-			String query = "SELECT nombre FROM Platos WHERE nombre LIKE '%" + platoTextField.getText().toLowerCase()
-					+ "%' AND habilitado = 0 ORDER BY nombre ASC";
-			st = conn.createStatement();
-			rs = st.executeQuery(query);
+			PreparedStatement st;
+			String query = "SELECT nombre FROM Platos WHERE nombre LIKE ? AND habilitado = 0 ORDER BY nombre ASC";
+			st = Consulta.preparar(conn, query, "%" + platoTextField.getText().toLowerCase() + "%");
+			rs = st.executeQuery();
 
 			while (rs.next()) {
 				String rs_nombre = rs.getString("nombre");
@@ -250,10 +249,9 @@ class HabilitarPlatos extends JDialog {
 						plato.setNombre(listaPlatos.get(i).getElement0());
 						plato.BDLeer();
 						try {
-							String query = "UPDATE Platos SET habilitado = 1 WHERE Platos.idPlato = '" + plato.getId()
-									+ "'";
-							Statement st = conn.createStatement();
-							st.executeUpdate(query);
+							String query = "UPDATE Platos SET habilitado = 1 WHERE Platos.idPlato = ?";
+							PreparedStatement st = Consulta.preparar(conn, query, plato.getId());
+							st.executeUpdate();
 
 							JOptionPane.showMessageDialog(null, "Course " + plato.getNombre() + " enabled",
 									"SuppressWarnings", 1);

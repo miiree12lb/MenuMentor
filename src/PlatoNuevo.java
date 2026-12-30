@@ -387,11 +387,10 @@ class PlatoNuevo extends JDialog {
 		ResultSet rs;
 		modeloIngredienteBuscadoLista.clear();
 		try {
-			Statement st;
-			String query = "SELECT nombre FROM Ingredientes WHERE nombre LIKE '%"
-					+ ingredienteTextField.getText().toLowerCase() + "%' ORDER BY nombre ASC";
-			st = conn.createStatement();
-			rs = st.executeQuery(query);
+			PreparedStatement st;
+			String query = "SELECT nombre FROM Ingredientes WHERE nombre LIKE ? ORDER BY nombre ASC";
+			st = Consulta.preparar(conn, query, "%" + ingredienteTextField.getText().toLowerCase() + "%");
+			rs = st.executeQuery();
 
 			while (rs.next()) {
 				String nombre = rs.getString("nombre");
@@ -467,10 +466,9 @@ class PlatoNuevo extends JDialog {
 								"Mensaje de aviso", JOptionPane.OK_CANCEL_OPTION, 0);
 						if (result == JOptionPane.OK_OPTION) {
 							try {
-								String query = "UPDATE Platos SET habilitado = 1 WHERE Platos.idPlato = '"
-										+ platoInhabilitado.getId() + "'";
-								Statement st = conn.createStatement();
-								st.executeUpdate(query);
+								String query = "UPDATE Platos SET habilitado = 1 WHERE Platos.idPlato = ?";
+								PreparedStatement st = Consulta.preparar(conn, query, platoInhabilitado.getId());
+								st.executeUpdate();
 								dispose();
 							} catch (SQLException ex) {
 								ex.printStackTrace();
@@ -500,13 +498,12 @@ class PlatoNuevo extends JDialog {
 					JOptionPane.showMessageDialog(null, "Maximum quantity 500 grams", "SuppressWarnings", 1);
 				} else {
 					try {
-						Statement st;
+						PreparedStatement st;
 						String query;
 
-						query = "SELECT idIngrediente FROM Ingredientes WHERE Ingredientes.nombre = '"
-								+ ingredienteBuscadoLista.getSelectedValue().toString().toLowerCase() + "'";
-						st = conn.createStatement();
-						ResultSet rs = st.executeQuery(query);
+						query = "SELECT idIngrediente FROM Ingredientes WHERE Ingredientes.nombre = ?";
+						st = Consulta.preparar(conn, query, ingredienteBuscadoLista.getSelectedValue().toString().toLowerCase());
+						ResultSet rs = st.executeQuery();
 
 						if (plato.addIngrediente(rs.getInt("idIngrediente"),
 								Integer.parseInt(cantidadTextField.getText()))) {

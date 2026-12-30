@@ -49,17 +49,17 @@ class Ingrediente{
 	//este método guarda información en la base de datos
 	public int BDGuardar(){
 		try{
-			Statement st;
+			PreparedStatement st;
 			String query;
 
-			query = "SELECT * FROM Ingredientes WHERE Ingredientes.nombre = '" + nombre.toLowerCase() + "'";
-			st = conn.createStatement();
-		    ResultSet rs = st.executeQuery(query);
+			query = "SELECT * FROM Ingredientes WHERE Ingredientes.nombre = ?";
+			st = Consulta.preparar(conn, query, nombre.toLowerCase());
+		    ResultSet rs = st.executeQuery();
 
 		    if(!rs.next()){
-				query = "INSERT INTO Ingredientes(nombre, calorias) VALUES ('" + nombre.toLowerCase() + "', '" + calorias + "')";
-				st = conn.createStatement();
-		    	st.executeUpdate(query);
+				query = "INSERT INTO Ingredientes(nombre, calorias) VALUES (?, ?)";
+				st = Consulta.preparar(conn, query, nombre.toLowerCase(), calorias);
+		    	st.executeUpdate();
 		    	return 0;
 		    }
 		    else return 2;
@@ -75,25 +75,25 @@ class Ingrediente{
 	//Devuelve un entero. Si puede eliminar y no hay ningún error devuelve 0, si el ingrediente está en algún plato devuelve 2 y si hay un error devuelve 1.
 	public int BDEliminar(){
 		try{
-			Statement st;
+			PreparedStatement st;
 			String query;
 
-			query = "SELECT idIngrediente FROM Ingredientes WHERE Ingredientes.nombre = '" + nombre.toLowerCase() + "'";
-			st = conn.createStatement();
-		    ResultSet rs = st.executeQuery(query);
+			query = "SELECT idIngrediente FROM Ingredientes WHERE Ingredientes.nombre = ?";
+			st = Consulta.preparar(conn, query, nombre.toLowerCase());
+		    ResultSet rs = st.executeQuery();
 
 		    if (rs.next()){
 		    	id = rs.getInt("idIngrediente");
 		    }
 
-			query = "SELECT * FROM IngredientesPlato WHERE IngredientesPlato.idIngrediente = '" + id + "'";
-			st = conn.createStatement();
-		    rs = st.executeQuery(query);
+			query = "SELECT * FROM IngredientesPlato WHERE IngredientesPlato.idIngrediente = ?";
+			st = Consulta.preparar(conn, query, id);
+		    rs = st.executeQuery();
 
 			if (!rs.next()){
-				query = "DELETE FROM Ingredientes WHERE Ingredientes.idIngrediente = '" + id + "'";
-				st = conn.createStatement();
-				st.executeUpdate(query);
+				query = "DELETE FROM Ingredientes WHERE Ingredientes.idIngrediente = ?";
+				st = Consulta.preparar(conn, query, id);
+				st.executeUpdate();
 
 				return 0;
 			}
@@ -110,13 +110,13 @@ class Ingrediente{
 	//devuelve un entero. 0 si no hay errores, 2 si el ingrediente que queremos leer no está guardado y 1 si hay un error con la BBDD.
 	public int BDLeer(){
 		try{
-			Statement st;
+			PreparedStatement st;
 			String query;
 			ResultSet rs;
 
-			query = "SELECT * FROM Ingredientes WHERE Ingredientes.nombre = '" + nombre.toLowerCase() + "'";
-			st = conn.createStatement();
-		    rs = st.executeQuery(query);
+			query = "SELECT * FROM Ingredientes WHERE Ingredientes.nombre = ?";
+			st = Consulta.preparar(conn, query, nombre.toLowerCase());
+		    rs = st.executeQuery();
 
 		    if (rs.next()){
 		    	this.id = rs.getInt("idIngrediente");
@@ -138,18 +138,18 @@ class Ingrediente{
 	//devuelve 0 si funciona correctamente, 1 si hay un error con la BBDD y 2 si ya existe un plato con el nombre que le queremos poner.
 	public int BDActualizar(){
 		try{
-			Statement st;
+			PreparedStatement st;
 			String query;
 			ResultSet rs;
 
-			query = "SELECT * FROM Ingredientes WHERE Ingredientes.nombre = '" + nombre.toLowerCase() + "' AND Ingredientes.idIngrediente != '" + id + "'";
-			st = conn.createStatement();
-		    rs = st.executeQuery(query);
+			query = "SELECT * FROM Ingredientes WHERE Ingredientes.nombre = ? AND Ingredientes.idIngrediente != ?";
+			st = Consulta.preparar(conn, query, nombre.toLowerCase(), id);
+		    rs = st.executeQuery();
 
 		    if (!rs.next()){
-		    	query = "UPDATE Ingredientes SET nombre = '" + nombre.toLowerCase() + "', calorias = '" + calorias + "' WHERE idIngrediente = '" + id + "'";
-				st = conn.createStatement();
-				st.executeUpdate(query);
+		    	query = "UPDATE Ingredientes SET nombre = ?, calorias = ? WHERE idIngrediente = ?";
+				st = Consulta.preparar(conn, query, nombre.toLowerCase(), calorias, id);
+				st.executeUpdate();
 		    	return 0;
 		    }
 

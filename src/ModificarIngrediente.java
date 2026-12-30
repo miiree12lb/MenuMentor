@@ -242,11 +242,10 @@ class ModificarIngrediente extends JDialog {
 		ResultSet rs;
 		modeloIngredientesLista.clear();
 		try {
-			Statement st;
-			String query = "SELECT nombre FROM Ingredientes WHERE nombre LIKE '%"
-					+ buscarTextField.getText().toLowerCase() + "%' ORDER BY nombre ASC";
-			st = conn.createStatement();
-			rs = st.executeQuery(query);
+			PreparedStatement st;
+			String query = "SELECT nombre FROM Ingredientes WHERE nombre LIKE ? ORDER BY nombre ASC";
+			st = Consulta.preparar(conn, query, "%" + buscarTextField.getText().toLowerCase() + "%");
+			rs = st.executeQuery();
 
 			while (rs.next()) {
 				char[] arr = rs.getString("nombre").toCharArray();
